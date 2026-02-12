@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penjaga Waktu Main Anak</title>
+    <style>
+        /* CSS: Desain Aplikasi */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            transition: all 0.5s ease;
+        }
+
+        h1 { color: #2d3436; font-size: 24px; }
+
+        .timer-circle {
+            width: 200px;
+            height: 200px;
+            border: 10px solid #00d2ff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px auto;
+            font-size: 45px;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: 2px solid #dfe6e9;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .btn-group { display: flex; gap: 10px; justify-content: center; }
+
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .start-btn { background: #00b894; color: white; }
+        .reset-btn { background: #ff7675; color: white; }
+        button:active { transform: scale(0.95); }
+
+        /* Efek Waktu Habis */
+        .danger-zone { background: #d63031 !important; color: white !important; }
+        .danger-zone .timer-circle { border-color: #fab1a0; color: white; }
+        .danger-zone h1 { color: white; }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(5px); }
+            50% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+        .shake-anim { animation: shake 0.3s infinite; }
+    </style>
+</head>
+<body id="body-bg">
+
+    <div class="container" id="app-card">
+        <h1>⏰ Waktu Main Anak</h1>
+        
+        <div class="timer-circle" id="timer-display">00:00</div>
+
+        <div id="controls">
+            <p style="margin-bottom: 5px;">Atur Waktu (Menit):</p>
+            <input type="number" id="minutes-input" value="30" min="1">
+            <div class="btn-group">
+                <button class="start-btn" onclick="startTimer()">Mulai 🚀</button>
+                <button class="reset-btn" onclick="resetTimer()">Reset 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let countdown;
+        let timeLeft;
+
+        function startTimer() {
+            const mins = document.getElementById('minutes-input').value;
+            if(mins < 1) return alert("Masukkan waktu yang valid!");
+
+            timeLeft = mins * 60;
+            document.getElementById('controls').style.opacity = "0.3"; 
+            
+            clearInterval(countdown);
+            countdown = setInterval(() => {
+                const m = Math.floor(timeLeft / 60);
+                const s = timeLeft % 60;
+                
+                document.getElementById('timer-display').innerText = 
+                    `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdown);
+                    triggerAlarm();
+                }
+                timeLeft--;
+            }, 1000);
+        }
+
+        function triggerAlarm() {
+            document.getElementById('app-card').classList.add('danger-zone', 'shake-anim');
+            document.getElementById('timer-display').innerText = "HABIS!";
+            
+            // Mengeluarkan suara "Beep" berulang
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioCtx.createOscillator();
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(440, audioCtx.currentTime);
+            oscillator.connect(audioCtx.destination);
+            oscillator.start();
+            
+            setTimeout(() => oscillator.stop(), 3000); // Berhenti setelah 3 detik
+            alert("Waktu main sudah selesai! Ayo taruh HP-nya.");
+        }
+
+        function resetTimer() {
+            clearInterval(countdown);
+            document.getElementById('app-card').classList.remove('danger-zone', 'shake-anim');
+            document.getElementById('controls').style.opacity = "1";
+            document.getElementById('timer-display').innerText = "00:00";
+        }
+    </script>
+</body>
+</html>
